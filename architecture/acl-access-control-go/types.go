@@ -14,6 +14,7 @@ const (
 	SubjectGroup
 )
 
+// Goのswitch文は網羅性を保証しないので、defaultで不明な値に対してはエラーを返すようにする
 func (k SubjectKind) Name() (string, error) {
 	switch k {
 	case SubjectUser:
@@ -25,6 +26,7 @@ func (k SubjectKind) Name() (string, error) {
 	}
 }
 
+// 入力を独自の型に変換
 func ParseSubjectKind(s string) (SubjectKind, error) {
 	switch s {
 	case "user":
@@ -36,6 +38,7 @@ func ParseSubjectKind(s string) (SubjectKind, error) {
 	}
 }
 
+// ACLの許可か拒否かを表す
 type Effect int
 
 const (
@@ -99,6 +102,8 @@ func ParseOperation(s string) (Operation, error) {
 	}
 }
 
+// "rw"のような文字列を[]Operationに変換する
+// 重複等は別の関数でチェックする
 func ParseOperations(s string) ([]Operation, error) {
 	ops := make([]Operation, 0, len(s))
 	for _, ch := range s {
@@ -111,6 +116,7 @@ func ParseOperations(s string) ([]Operation, error) {
 	return ops, nil
 }
 
+// 区分は前と同じ
 type BaseClass int
 
 const (
@@ -145,12 +151,14 @@ func ParseBaseClass(s string) (BaseClass, error) {
 	}
 }
 
+// bit演算はせずにboolでもつ(今回はACLがメインだからそちらに重きをおく)
 type BasePerms struct {
 	Read    bool
 	Write   bool
 	Execute bool
 }
 
+// 要求された操作の許可の有無
 func (p BasePerms) Allows(op Operation) (bool, error) {
 	switch op {
 	case OpRead:
@@ -164,6 +172,7 @@ func (p BasePerms) Allows(op Operation) (bool, error) {
 	}
 }
 
+// 位置ごとに許可する文字を決め並び間違えを防ぐ
 func ParseRWX(s string) (BasePerms, error) {
 	if len(s) != 3 {
 		return BasePerms{}, fmt.Errorf("invalid rwx string %q (expected 3 chars like rw- or r--)")
@@ -177,6 +186,7 @@ func ParseRWX(s string) (BasePerms, error) {
 	return BasePerms{Read: read, Write: write, Execute: execute}, nil
 }
 
+// 有効を表す文字か、-を判定する、okがfalseなら不正入力
 func parseFlag(c byte, on byte) (value bool, ok bool) {
 	switch c {
 	case on:
@@ -188,13 +198,18 @@ func parseFlag(c byte, on byte) (value bool, ok bool) {
 	}
 }
 
+// 今回の本題
+// ACLの1行を表す
+// フィールドを小文字にし公開しないようにしているが、より強固なものにするならパッケージを分ける
 type ACLEntry struct {
 	kind    SubjectKind
-	subject string
+	subject string // ユーザ名かグループ名
 	effect  Effect
 	ops     []Operation
 }
 
+// NewACLEntryを通った場合だけ、ACLEntryを返す
+// コマンド実行時もjson読み込み時もこの関数を通す
 func NewACLEntry(kind SubjectKind, subject string, effect Effect, ops []Operation) (ACLEntry, error) {
 
 	if _, err := kind.Name(); err != nil {
@@ -210,29 +225,34 @@ func NewACLEntry(kind SubjectKind, subject string, effect Effect, ops []Operatio
 		return ACLEntry{}, errors.New("ACL operations must be empty")
 	}
 	for i, op := range ops {
-		name, err := op.Name()
+		name, err := op.Name() // 定義済みの操作か
 		if err != nil {
 			return ACLEntry{}, err
 		}
+		// 自分より前に同じ操作があれば重複エラー
 		if slices.Contains(ops[:i], op) {
 			return ACLEntry{}, fmt.Errorf("duplicate operation: %s", name)
 		}
 	}
 
+	// 呼び出し側のスライスと中身が共有しないようにコピー(共有していると呼び出し側で操作した場合に壊れてしまう)
 	copied := make([]Operation, 0, len(ops))
 	copy(copied, ops)
 
 	return ACLEntry{kind: kind, subject: subject, effect: effect, ops: copied}, nil
 }
 
+// 指定された操作を含むかどうか(slicesによって簡略化)
 func (e ACLEntry) Has(op Operation) bool {
 	return slices.Contains(e.ops, op)
 }
 
+// 対象種別、対象名、が同じかどうかを返す
 func (e ACLEntry) sameKey(kind SubjectKind, subject string, effect Effect) bool {
 	return e.kind == kind && e.subject == subject && e.effect == effect
 }
 
+// 対象種別と対象名を文字列で(入力時と同じ)
 func (e ACLEntry) SubjectLabel() (string, error) {
 	kindName, err := e.kind.Name()
 	if err != nil {
@@ -257,6 +277,7 @@ func (e ACLEntry) Format() (string, error) {
 	return key + ": " + ops.String(), nil
 }
 
+// エラーメッセージ用にどのエントリかを返す
 func describeKey(kind SubjectKind, subject string, effect Effect) (string, error) {
 	kindName, err := kind.Name()
 	if err != nil {
@@ -271,7 +292,7 @@ func describeKey(kind SubjectKind, subject string, effect Effect) (string, error
 
 type User struct {
 	Name  string
-	Group string
+	Group string // 所属グループは一つだけ
 }
 
 func NewUser(name, group string) (User, error) {
@@ -294,6 +315,7 @@ type File struct {
 	ACL        []ACLEntry
 }
 
+// ベース権限が全てfalseの状態で作る
 func NewFile(name, owner, group string) (File, error) {
 	if isBlank(name) {
 		return File{}, errors.New("file name must not be empty")
@@ -331,6 +353,8 @@ func (f File) BaseFor(class BaseClass) (BasePerms, error) {
 	}
 }
 
+// 重複がなければ末尾に追加
+// コマンド実行時と読み込みの両方から呼ばれる
 func (f *File) AddACL(entry ACLEntry) error {
 	for _, existing := range f.ACL {
 		if existing.sameKey(entry.kind, entry.subject, entry.effect) {
@@ -359,6 +383,7 @@ func (f *File) RemoveACL(kind SubjectKind, subject string, effect Effect) error 
 	return fmt.Errorf("no such ACL entry: %s", key)
 }
 
+// 今回は一覧の順序を安定させるためにスライスで保持
 type State struct {
 	Users []User
 	Files []File
@@ -399,6 +424,7 @@ func (s *State) AddUser(u User) error {
 	return nil
 }
 
+// 重複と参照整合性を検証して追加
 func (s *State) AddFile(f File) error {
 	if s.FindFile(f.Name) != nil {
 		return fmt.Errorf("file %q already exists", f.Name)
@@ -413,7 +439,9 @@ func (s *State) AddFile(f File) error {
 	return nil
 }
 
+// ACLの対象が存在するかの検証
 func (s *State) VaidateTarget(kind SubjectKind, subject string) error {
+	// まず対象種別が正しいか、そのあとユーザーかグループかで存在チェック
 	switch kind {
 	case SubjectUser:
 		if s.FindUser(subject) == nil {
