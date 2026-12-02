@@ -2,13 +2,19 @@ package main
 
 import "fmt"
 
+// 権限判定のロジック
+
+// Decisionは判定結果とその理由のセット
+// 理由はなぜ拒否されたかなどがわからないとACLとベース権限のどちらが原因なのかわからないため
 type Decision struct {
 	Allowed bool
-	Reason  string
+	Reason  string // "ACL deny: user bob" / "base: group"
 }
 
+// エントリがこのユーザーに該当するのかを判定する
 func appliesTo(e ACLEntry, user User) (bool, error) {
 	switch e.kind {
+	// ユーザー本人か所属グループなら該当
 	case SubjectUser:
 		return e.subject == user.Name, nil
 	case SubjectGroup:
@@ -18,7 +24,10 @@ func appliesTo(e ACLEntry, user User) (bool, error) {
 	}
 }
 
+// userがfileに対してopを行えるかを判定する
 func Decide(user User, file File, op Operation) (Decision, error) {
+	// 該当エントリのうち、opを含むかをみる
+	// 一つでもDenyがあれば拒否、なければAllowのうち最初のものから採用
 	if _, err := op.Name(); err != nil {
 		return Decision{}, err
 	}
@@ -57,6 +66,8 @@ func Decide(user User, file File, op Operation) (Decision, error) {
 		return Decision{Allowed: true, Reason: "ACL allow: " + label}, nil
 	}
 
+	// ACLで決まらなくて初めてベース権限で判定する
+	// 今回は判定を簡易的にするためにownerでもgroupでもない場合はotherとして判定する
 	class := ClassOther
 	switch {
 	case user.Name == file.Owner:
