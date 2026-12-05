@@ -36,23 +36,23 @@ func run(args []string) error {
 	switch key {
 	case "user add":
 		mutates = true
-		err = cmdUserAdd(state, rest)
+		err = cmdUserAdd(&state, rest)
 	case "file create":
 		mutates = true
-		err = cmdFileCreare(state, rest)
+		err = cmdFileCreare(&state, rest)
 	case "base set":
 		mutates = true
-		err = cmdBaseSet(state, rest)
+		err = cmdBaseSet(&state, rest)
 	case "acl add":
 		mutates = true
-		err = cmdACLAdd(state, rest)
+		err = cmdACLAdd(&state, rest)
 	case "acl remove":
 		mutates = true
-		err = cmdACLRemove(state, rest)
+		err = cmdACLRemove(&state, rest)
 	case "acl list":
-		err = cmdACLList(state, rest)
+		err = cmdACLList(&state, rest)
 	case "check":
-		err = cmdCheck(state, rest)
+		err = cmdCheck(&state, rest)
 	default:
 		err = fmt.Errorf("unknown command %q\n%s", key, usage)
 	}
