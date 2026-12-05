@@ -38,6 +38,7 @@ type rawFile struct {
 	ACL        []rawACLEntry `json:"acl"`
 }
 
+// 人間が読める文字列で保存し、読み込み時はCLIと同じParse関数で変換するので、不正な値は弾く
 type rawACLEntry struct {
 	Kind       *string  `json:"kind"`
 	Subject    *string  `json:"subject"`
@@ -46,10 +47,12 @@ type rawACLEntry struct {
 }
 
 // 読み込み
+// 一度ファイルを読み込むことを行う(もしかしたらのこともあるので一応)
+// これは書き込み処理はしない関数
 func LoadState() (State, error) {
 	data, err := os.ReadFile(stateFilePath)
 	if errors.Is(err, os.ErrNotExist) {
-		return State{}, nil
+		return State{}, nil // これは初期起動
 	}
 	if err != nil {
 		return State{}, fmt.Errorf("cannot read %s: %w", stateFilePath, err)
@@ -57,7 +60,9 @@ func LoadState() (State, error) {
 
 	var raw rawState
 	decoder := json.NewDecoder(bytes.NewReader(data))
+	// タイプミスなども無視せずエラーとして弾く
 	decoder.DisallowUnknownFields()
+	// 型の不一致を弾く
 	if err := decoder.Decode(&raw); err != nil {
 		return State{}, fmt.Errorf("invalid %s: %w", stateFilePath, err)
 	}
@@ -69,6 +74,7 @@ func LoadState() (State, error) {
 	return state, nil
 }
 
+// 生データを検証し、本体のStateに変換
 func buildState(raw rawState) (State, error) {
 	if raw.Users == nil {
 		return State{}, errors.New("missing required field: users")
@@ -79,6 +85,7 @@ func buildState(raw rawState) (State, error) {
 
 	var state State
 
+	// 1回目: userを読む
 	for i, ru := range raw.Users {
 		name, err := requireString(ru.Name, "name")
 		if err != nil {
@@ -97,6 +104,7 @@ func buildState(raw rawState) (State, error) {
 		}
 	}
 
+	// 2回目: fileを読む
 	for i, rf := range raw.Files {
 		file, err := buildFile(&state, rf)
 		if err != nil {
@@ -159,6 +167,7 @@ func buildFile(state *State, rf rawFile) (File, error) {
 	return file, nil
 }
 
+// 生のACLエントリを検証して変換する
 func buildEntry(re rawACLEntry) (ACLEntry, error) {
 	kindStr, err := requireString(re.Kind, "kind")
 	if err != nil {
@@ -206,6 +215,7 @@ func buildPerms(r *rawPerms, field string) (BasePerms, error) {
 	return BasePerms{Read: *r.Read, Write: *r.Write, Execute: *r.Execute}, nil
 }
 
+// ポインタ指定でそもそもとしてファイルにない(nil)ならエラーにする
 func requireString(p *string, field string) (string, error) {
 	if p == nil {
 		return "", fmt.Errorf("missing required field: %s", field)
@@ -230,6 +240,7 @@ func SaveState(state State) error {
 	return nil
 }
 
+// 検証済みのStateを保存用の生データ型に変換する
 func toRaw(state State) (rawState, error) {
 	out := rawState{
 		Users: make([]rawUser, 0, len(state.Users)),
