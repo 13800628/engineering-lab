@@ -175,7 +175,7 @@ func (p BasePerms) Allows(op Operation) (bool, error) {
 // 位置ごとに許可する文字を決め並び間違えを防ぐ
 func ParseRWX(s string) (BasePerms, error) {
 	if len(s) != 3 {
-		return BasePerms{}, fmt.Errorf("invalid rwx string %q (expected 3 chars like rw- or r--)")
+		return BasePerms{}, fmt.Errorf("invalid rwx string %q (expected 3 chars like rw- or r--)", s)
 	}
 	read, okR := parseFlag(s[0], 'r')
 	write, okW := parseFlag(s[1], 'w')
@@ -222,7 +222,7 @@ func NewACLEntry(kind SubjectKind, subject string, effect Effect, ops []Operatio
 		return ACLEntry{}, errors.New("ACL subject name must not be empty")
 	}
 	if len(ops) == 0 {
-		return ACLEntry{}, errors.New("ACL operations must be empty")
+		return ACLEntry{}, errors.New("ACL operations must not be empty")
 	}
 	for i, op := range ops {
 		name, err := op.Name() // 定義済みの操作か
@@ -236,7 +236,7 @@ func NewACLEntry(kind SubjectKind, subject string, effect Effect, ops []Operatio
 	}
 
 	// 呼び出し側のスライスと中身が共有しないようにコピー(共有していると呼び出し側で操作した場合に壊れてしまう)
-	copied := make([]Operation, 0, len(ops))
+	copied := make([]Operation, len(ops))
 	copy(copied, ops)
 
 	return ACLEntry{kind: kind, subject: subject, effect: effect, ops: copied}, nil
@@ -347,7 +347,7 @@ func (f File) BaseFor(class BaseClass) (BasePerms, error) {
 	case ClassGroup:
 		return f.GroupPerms, nil
 	case ClassOther:
-		return f.OwnerPerms, nil
+		return f.OtherPerms, nil
 	default:
 		return BasePerms{}, fmt.Errorf("unknown base class: %d", int(class))
 	}

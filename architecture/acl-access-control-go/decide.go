@@ -63,6 +63,13 @@ func Decide(user User, file File, op Operation) (Decision, error) {
 		if err != nil {
 			return Decision{}, err
 		}
+		return Decision{Allowed: false, Reason: "ACL deny: " + label}, nil
+	}
+	if firstAllow != nil {
+		label, err := firstAllow.SubjectLabel()
+		if err != nil {
+			return Decision{}, err
+		}
 		return Decision{Allowed: true, Reason: "ACL allow: " + label}, nil
 	}
 

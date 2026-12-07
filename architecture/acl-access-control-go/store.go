@@ -283,7 +283,8 @@ func toRaw(state State) (rawState, error) {
 			Owner:      ptr(f.Owner),
 			Group:      ptr(f.Group),
 			OwnerPerms: permsToRaw(f.OwnerPerms),
-			OtherPerms: permsToRaw(f.GroupPerms),
+			GroupPerms: permsToRaw(f.GroupPerms),
+			OtherPerms: permsToRaw(f.OtherPerms),
 			ACL:        enrties,
 		})
 	}

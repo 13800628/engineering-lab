@@ -39,7 +39,7 @@ func run(args []string) error {
 		err = cmdUserAdd(&state, rest)
 	case "file create":
 		mutates = true
-		err = cmdFileCreare(&state, rest)
+		err = cmdFileCreate(&state, rest)
 	case "base set":
 		mutates = true
 		err = cmdBaseSet(&state, rest)
@@ -93,11 +93,14 @@ func cmdUserAdd(state *State, args []string) error {
 	if err != nil {
 		return err
 	}
+	if err := state.AddUser(user); err != nil {
+		return err
+	}
 	fmt.Printf("user added: %s (group: %s)\n", user.Name, user.Group)
 	return nil
 }
 
-func cmdFileCreare(state *State, args []string) error {
+func cmdFileCreate(state *State, args []string) error {
 	if err := needArgs(args, 2, "acl file create <file> <owner>"); err != nil {
 		return err
 	}

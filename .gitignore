@@ -57,4 +57,7 @@ bin/
 *.out
 
 
+# 各種プロジェクトでの使うファイル
 tools/permission-bits-go/*.json
+architecture/acl-access-control-go/*.json
+acl-access-control-go/acl
