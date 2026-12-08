@@ -9,11 +9,11 @@ var (
 	userDave  = User{Name: "dave", Group: "ops"}
 )
 
-func mustKey(t *testing.T, kind SubjectKind, subject string, effect Effect, ops ...Operation) ACLEntry {
+func mustEntry(t *testing.T, kind SubjectKind, subject string, effect Effect, ops ...Operation) ACLEntry {
 	t.Helper()
 	entry, err := NewACLEntry(kind, subject, effect, ops)
 	if err != nil {
-		t.Fatalf("NewACLEntry(%v, %q, %v) falied: %v", kind, subject, effect, ops, err)
+		t.Fatalf("NewACLEntry(%v, %q, %v, %v) falied: %v", kind, subject, effect, ops, err)
 	}
 	return entry
 }
@@ -56,14 +56,15 @@ func TestDecide(t *testing.T) {
 
 		{
 			name:        "user deny がベース許可を覆す",
-			acl:         []ACLEntry{mustKey(t, SubjectUser, "bob", EffectDeny, OpRead)},
+			acl:         []ACLEntry{mustEntry(t, SubjectUser, "bob", EffectDeny, OpRead)},
+			user:        userBob,
 			op:          OpRead,
 			wantAllowed: false,
 			wantReason:  "ACL deny: user bob",
 		},
 		{
 			name:        "user allow がベース拒否を覆す",
-			acl:         []ACLEntry{mustKey(t, SubjectUser, "carol", EffectAllow, OpRead)},
+			acl:         []ACLEntry{mustEntry(t, SubjectUser, "carol", EffectAllow, OpRead)},
 			user:        userCarol,
 			op:          OpRead,
 			wantAllowed: true,
@@ -72,8 +73,8 @@ func TestDecide(t *testing.T) {
 		{
 			name: "allow が先, group deny が後でもdenyが優先に",
 			acl: []ACLEntry{
-				mustKey(t, SubjectUser, "carol", EffectAllow, OpRead),
-				mustKey(t, SubjectGroup, "ops", EffectDeny, OpRead),
+				mustEntry(t, SubjectUser, "carol", EffectAllow, OpRead),
+				mustEntry(t, SubjectGroup, "ops", EffectDeny, OpRead),
 			},
 			user:        userCarol,
 			op:          OpRead,
@@ -83,8 +84,8 @@ func TestDecide(t *testing.T) {
 		{
 			name: "denyが先、group deny が後でもdenyが優先",
 			acl: []ACLEntry{
-				mustKey(t, SubjectGroup, "ops", EffectDeny, OpRead),
-				mustKey(t, SubjectUser, "carol", EffectAllow, OpRead),
+				mustEntry(t, SubjectGroup, "ops", EffectDeny, OpRead),
+				mustEntry(t, SubjectUser, "carol", EffectAllow, OpRead),
 			},
 			user:        userCarol,
 			op:          OpRead,
@@ -93,7 +94,7 @@ func TestDecide(t *testing.T) {
 		},
 		{
 			name:        "ownerにもACL deny を有効に",
-			acl:         []ACLEntry{mustKey(t, SubjectUser, "alice", EffectDeny, OpWrite)},
+			acl:         []ACLEntry{mustEntry(t, SubjectUser, "alice", EffectDeny, OpWrite)},
 			user:        userAlice,
 			op:          OpWrite,
 			wantAllowed: false,
@@ -101,7 +102,7 @@ func TestDecide(t *testing.T) {
 		},
 		{
 			name:        "deny w は r の判定に影響しない",
-			acl:         []ACLEntry{mustKey(t, SubjectUser, "bob", EffectDeny, OpWrite)},
+			acl:         []ACLEntry{mustEntry(t, SubjectUser, "bob", EffectDeny, OpWrite)},
 			user:        userBob,
 			op:          OpRead,
 			wantAllowed: true,
@@ -109,7 +110,7 @@ func TestDecide(t *testing.T) {
 		},
 		{
 			name:        "該当エントリなしならベースで判定",
-			acl:         []ACLEntry{mustKey(t, SubjectGroup, "ops", EffectAllow, OpExecute)},
+			acl:         []ACLEntry{mustEntry(t, SubjectGroup, "ops", EffectAllow, OpExecute)},
 			user:        userAlice,
 			op:          OpExecute,
 			wantAllowed: false,
@@ -118,8 +119,8 @@ func TestDecide(t *testing.T) {
 		{
 			name: "他ユーザー宛のdenyは無関係なユーザーに効かない",
 			acl: []ACLEntry{
-				mustKey(t, SubjectUser, "carol", EffectDeny, OpRead),
-				mustKey(t, SubjectUser, "dave", EffectAllow, OpWrite),
+				mustEntry(t, SubjectUser, "carol", EffectDeny, OpRead),
+				mustEntry(t, SubjectUser, "dave", EffectAllow, OpWrite),
 			},
 			user:        userBob,
 			op:          OpRead,
@@ -129,8 +130,8 @@ func TestDecide(t *testing.T) {
 		{
 			name: "他ユーザー宛のallowは同じグループの別ユーザーに効かない",
 			acl: []ACLEntry{
-				mustKey(t, SubjectUser, "carol", EffectDeny, OpRead),
-				mustKey(t, SubjectUser, "dave", EffectAllow, OpWrite),
+				mustEntry(t, SubjectUser, "carol", EffectDeny, OpRead),
+				mustEntry(t, SubjectUser, "dave", EffectAllow, OpWrite),
 			},
 			user:        userCarol,
 			op:          OpWrite,
@@ -139,7 +140,7 @@ func TestDecide(t *testing.T) {
 		},
 		{
 			name:        "group allowがベース拒否を覆す",
-			acl:         []ACLEntry{mustKey(t, SubjectGroup, "ops", EffectAllow, OpRead)},
+			acl:         []ACLEntry{mustEntry(t, SubjectGroup, "ops", EffectAllow, OpRead)},
 			user:        userDave,
 			op:          OpRead,
 			wantAllowed: true,
@@ -147,7 +148,7 @@ func TestDecide(t *testing.T) {
 		},
 		{
 			name:        "複数操作を含むエントリは、含まれる操作全てに効く",
-			acl:         []ACLEntry{mustKey(t, SubjectUser, "bob", EffectDeny, OpRead, OpWrite)},
+			acl:         []ACLEntry{mustEntry(t, SubjectUser, "bob", EffectDeny, OpRead, OpWrite)},
 			user:        userBob,
 			op:          OpRead,
 			wantAllowed: false,

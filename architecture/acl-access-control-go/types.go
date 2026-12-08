@@ -216,7 +216,7 @@ func NewACLEntry(kind SubjectKind, subject string, effect Effect, ops []Operatio
 		return ACLEntry{}, err
 	}
 	if _, err := effect.Name(); err != nil {
-		return ACLEntry{}, nil
+		return ACLEntry{}, err
 	}
 	if isBlank(subject) {
 		return ACLEntry{}, errors.New("ACL subject name must not be empty")
