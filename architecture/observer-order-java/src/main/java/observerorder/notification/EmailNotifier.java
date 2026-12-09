@@ -16,8 +16,8 @@ public class EmailNotifier implements OrderEventHandler {
     String mail = switch (event) {
       case OrderPlaced placed -> "to=%s subject=[Order confirmed] orderId=%s amount=%d"
           .formatted(placed.customerId(), placed.orderId(), placed.amount());
-      case OrderCancelled canselled -> "to=%s subject=[Order canselled] orderId=%s amount=%d"
-          .formatted(canselled.customerId(), canselled.orderId(), canselled.amount());
+      case OrderCancelled cancelled -> "to=%s subject=[Order cancelled] orderId=%s amount=%d"
+          .formatted(cancelled.customerId(), cancelled.orderId(), cancelled.amount());
     };
 
     sentMails.add(mail);

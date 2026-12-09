@@ -15,7 +15,7 @@ import observerorder.order.OrderEvent;
 import observerorder.order.OrderPlaced;
 import observerorder.order.OrderService;
 
-class OrderMoniterTest {
+class OrderMonitorTest {
 
   private OrderService orderService;
   private OrderMonitor monitor;

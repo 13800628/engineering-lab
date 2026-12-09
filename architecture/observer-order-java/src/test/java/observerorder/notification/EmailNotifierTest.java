@@ -20,13 +20,14 @@ class EmailNotifierTest {
     monitor.addHandler(emailNotifier);
     orderService.register(monitor);
 
-    orderService.placeOrder("0-1", "alice", 1, 1000);
-    orderService.cancelOrder("0-1");
+    orderService.placeOrder("O-1", "alice", 1, 1000);
+    orderService.cancelOrder("O-1");
 
     List<String> mails = emailNotifier.sentMails();
-    assertEquals(2, mails.size());
-    assertTrue(mails.get(0).contains("Order confirmed"));
-    assertTrue(mails.get(1).contains("Order confirmed"));
+    assertEquals(
+        List.of("to=alice subject=[Order confirmed] orderId=O-1 amount=1000",
+            "to=alice subject=[Order cancelled] orderId=O-1 amount=1000"),
+        mails);
 
     assertEquals(List.of(), monitor.failures());
   }
