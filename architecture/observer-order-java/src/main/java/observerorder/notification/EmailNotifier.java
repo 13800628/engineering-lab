@@ -23,4 +23,8 @@ public class EmailNotifier implements OrderEventHandler {
     sentMails.add(mail);
     System.out.println("[EmailNotifier] " + mail);
   }
+
+  public List<String> sentMails() {
+    return List.copyOf(sentMails);
+  }
 }
