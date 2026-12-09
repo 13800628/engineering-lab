@@ -1,4 +1,4 @@
-package main.java.observerorder.order;
+package observerorder.order;
 
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -27,12 +27,12 @@ public class OrderService {
     notifyObservers(event);
   }
 
-  public void cancelOrder(Strign orderId) {
+  public void cancelOrder(String orderId) {
     OrderPlaced placed = activeOrders.remove(orderId);
     if (placed == null) {
       throw new IllegalArgumentException("Order not found: " + orderId);
     }
-    notifyObservers(new OrderCancelled(orderId, placed.cuctomerId(), placed.amount()));
+    notifyObservers(new OrderCancelled(orderId, placed.customerId(), placed.amount()));
   }
 
   private void notifyObservers(OrderEvent event) {

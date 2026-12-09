@@ -1,6 +1,4 @@
-package main.java.observerorder.order;
-
-import observerorder.order.OrderPlaced;
+package observerorder.order;
 
 public sealed interface OrderEvent permits OrderPlaced, OrderCancelled {
 

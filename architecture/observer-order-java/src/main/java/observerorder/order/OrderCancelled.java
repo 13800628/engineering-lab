@@ -1,4 +1,4 @@
-package main.java.observerorder.order;
+package observerorder.order;
 
 public record OrderCancelled(String orderId, String customerId, int amount) implements OrderEvent {
 

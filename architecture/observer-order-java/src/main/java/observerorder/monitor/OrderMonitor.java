@@ -1,4 +1,4 @@
-package main.java.observerorder.monitor;
+package observerorder.monitor;
 
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
@@ -6,8 +6,8 @@ import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 
-import main.java.observerorder.order.OrderEvent;
-import main.java.observerorder.order.OrderObserver;
+import observerorder.order.OrderEvent;
+import observerorder.order.OrderObserver;
 
 public class OrderMonitor implements OrderObserver {
   private final List<OrderEventHandler> handlers = new ArrayList<>();
@@ -35,7 +35,7 @@ public class OrderMonitor implements OrderObserver {
       try {
         handler.handle(event);
       } catch (RuntimeException e) {
-        failures.add(new HandlerFailure(event, handlers, e));
+        failures.add(new HandlerFailure(event, handler, e));
       }
     }
   }
@@ -45,7 +45,7 @@ public class OrderMonitor implements OrderObserver {
   }
 
   public int countOf(Class<? extends OrderEvent> type) {
-    return contentsByType.getDefault(type, 0);
+    return countsByType.getOrDefault(type, 0);
   }
 
   public List<HandlerFailure> failures() {

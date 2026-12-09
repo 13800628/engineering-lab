@@ -1,6 +1,6 @@
-package main.java.observerorder.order;
+package observerorder.order;
 
-public record OrderPlaced(String orderId, String cuctomerId, int quantity, int amount) implements OrderEvent {
+public record OrderPlaced(String orderId, String customerId, int quantity, int amount) implements OrderEvent {
 
   public OrderPlaced {
     if (orderId == null || orderId.isBlank()) {
