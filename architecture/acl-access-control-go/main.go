@@ -5,6 +5,7 @@ import (
 	"os"
 )
 
+// コマンドの分岐と各コマンドの処理
 const usage = `usage+
   acl user add <name> <group>
   acl file create <file> <owner>
@@ -27,11 +28,13 @@ func run(args []string) error {
 		return err
 	}
 
+	// 状態を読み込み検証
 	state, err := LoadState()
 	if err != nil {
 		return err
 	}
 
+	// 状態変更をするコマンドだけを管理
 	mutates := false
 	switch key {
 	case "user add":
@@ -56,6 +59,7 @@ func run(args []string) error {
 	default:
 		err = fmt.Errorf("unknown command %q\n%s", key, usage)
 	}
+	// 失敗したコマンドは保存せず、失敗を弾いて保存する
 	if err != nil {
 		return err
 	}
@@ -65,10 +69,12 @@ func run(args []string) error {
 	return nil
 }
 
+// サブコマンドを決定する
 func splitCommand(args []string) (key string, rest []string, err error) {
 	if len(args) == 0 {
 		return "", nil, fmt.Errorf("no command given\n%s", usage)
 	}
+	// checkだけ一語なので特別に処理
 	if args[0] == "check" {
 		return "check", args[1:], nil
 	}
@@ -78,6 +84,7 @@ func splitCommand(args []string) (key string, rest []string, err error) {
 	return args[0] + " " + args[1], args[2:], nil
 }
 
+// 引数の個数を検査する
 func needArgs(args []string, n int, usageLine string) error {
 	if len(args) != n {
 		return fmt.Errorf("usage: %s", usageLine)
@@ -108,6 +115,7 @@ func cmdFileCreate(state *State, args []string) error {
 	if owner == nil {
 		return fmt.Errorf("owner %q is not a registered user", args[1])
 	}
+	// ベース権限は全てfalseから
 	file, err := NewFile(args[0], owner.Name, owner.Group)
 	if err != nil {
 		return err
@@ -151,6 +159,7 @@ func cmdACLAdd(state *State, args []string) error {
 		return fmt.Errorf("file %q not found", args[0])
 	}
 
+	// 文字列から独自型への変更(不正なものは弾く)
 	kind, err := ParseSubjectKind(args[1])
 	if err != nil {
 		return err
@@ -164,6 +173,7 @@ func cmdACLAdd(state *State, args []string) error {
 		return err
 	}
 
+	// 検証後、エントリへ
 	entry, err := NewACLEntry(kind, args[2], effect, ops)
 	if err != nil {
 		return err
