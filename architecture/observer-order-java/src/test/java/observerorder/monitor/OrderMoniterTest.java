@@ -93,7 +93,7 @@ class OrderMoniterTest {
 
     assertEquals(1, monitor.failures().size());
     HandlerFailure failure = monitor.failures().get(0);
-    assertEquals(new OrderPlaced("0-1", "alice", 1, 1000), failure);
+    assertEquals(new OrderPlaced("0-1", "alice", 1, 1000), failure.event());
     assertEquals(1, monitor.history().size());
   }
 }
