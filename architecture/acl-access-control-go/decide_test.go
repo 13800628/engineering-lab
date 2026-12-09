@@ -2,6 +2,7 @@ package main
 
 import "testing"
 
+// テスト用のユーザー
 var (
 	userAlice = User{Name: "alice", Group: "dev"}
 	userBob   = User{Name: "bob", Group: "dev"}
@@ -9,6 +10,7 @@ var (
 	userDave  = User{Name: "dave", Group: "ops"}
 )
 
+// NewACLEntryを呼び失敗したらテストを失敗させる
 func mustEntry(t *testing.T, kind SubjectKind, subject string, effect Effect, ops ...Operation) ACLEntry {
 	t.Helper()
 	entry, err := NewACLEntry(kind, subject, effect, ops)
@@ -35,6 +37,7 @@ func newReportFile(t *testing.T, acl ...ACLEntry) File {
 	return file
 }
 
+// 判定ロジック
 func TestDecide(t *testing.T) {
 	cases := []struct {
 		name        string
