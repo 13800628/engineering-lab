@@ -17,6 +17,10 @@ public class OrderService {
     }
   }
 
+  public void unregister(OrderObserver observer) {
+    observers.remove(observer);
+  }
+
   public void placeOrder(String orderId, String customerId, int quantity, int amount) {
     OrderPlaced event = new OrderPlaced(orderId, customerId, quantity, amount);
 
