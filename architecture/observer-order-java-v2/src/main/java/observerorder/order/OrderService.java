@@ -5,57 +5,92 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
+import java.util.Optional;
 
 public class OrderService {
+  private record Order(String customerId, int quantity, int amount, OrderStatus status) {
+    Order withStatus(OrderStatus newStatus) {
+      return new Order(customerId, quantity, amount, newStatus);
+    }
+  }
 
-  // 登録順に通知するため、順序を保つ ArrayList を使う。
-  private final List<OrderObserver> observers = new ArrayList<>();
+  private final List<OrderObserver> obserbers = new ArrayList<>();
 
-  // 確定済み(まだキャンセルされていない)注文。
-  // キャンセル時に「存在しない注文」を弾くのと、
-  // OrderCancelled に顧客IDと金額を載せるために使う。
-  private final Map<String, OrderPlaced> activeOrders = new HashMap<>();
+  private final Map<String, Order> orders = new HashMap<>();
 
-  /** Observerを登録する。同じインスタンスの二重登録は無視する。 */
   public void register(OrderObserver observer) {
     Objects.requireNonNull(observer, "observer must not be null");
-    // 二重登録を許すと、同じイベントが同じ相手に2回届いてしまう。
-    if (!observers.contains(observer)) {
-      observers.add(observer);
+    if (obserbers.contains(observer)) {
+      obserbers.add(observer);
     }
   }
 
-  /** Observerの登録を解除する。登録されていなければ何もしない。 */
   public void unregister(OrderObserver observer) {
-    observers.remove(observer);
+    obserbers.remove(observer);
   }
 
-  /** 注文を確定し、OrderPlaced を発行する。 */
-  public void placeOrder(String orderId, String customerId, int quantity, int amount) {
-    // 先にイベントを作る。不正な値ならここで例外になり、
-    // 状態(activeOrders)も通知も一切変わらない。
-    OrderPlaced event = new OrderPlaced(orderId, customerId, quantity, amount);
+  public Optional<OrderStatus> statusOf(String orderId) {
+    return Optional.ofNullable(orders.get(orderId)).map(Order::status);
+  }
 
-    if (activeOrders.containsKey(orderId)) {
-      throw new IllegalArgumentException("Order already exists: " + orderId);
-    }
-    activeOrders.put(orderId, event);
-
-    // 自分の状態を変え終わってから通知する。
+  public void saveDraft(String orderId, String customerId, int quantity, int amount) {
+    OrderDraftSaved event = new OrderDraftSaved(orderId, customerId, quantity, amount);
+    // 呼び出しの際の引数が多い
+    createOrder(orderId, customerId, quantity, amount, OrderStatus.DRAFT);
     notifyObservers(event);
   }
 
-  /** 注文をキャンセルし、OrderCancelled を発行する。存在しない注文はエラー。 */
+  public void placeOrder(String orderId, String customerId, int quantity, int amount) {
+    OrderPlaced event = new OrderPlaced(orderId, customerId, quantity, amount);
+    createOrder(orderId, customerId, quantity, amount, OrderStatus.DRAFT);
+  }
+
+  public void confirmDraft(String orderId) {
+    Order draft = requireOrder(orderId);
+    requireTransition(orderId, draft.status(), OrderStatus.PLACED);
+
+    OrderPlaced event = new OrderPlaced(orderId, draft.customerId(), draft.quantity(), draft.amount());
+    orders.put(orderId, draft.withStatus(OrderStatus.PLACED));
+    notifyObservers(event);
+  }
+
   public void cancelOrder(String orderId) {
-    OrderPlaced placed = activeOrders.remove(orderId);
-    if (placed == null) {
+    Order order = requireOrder(orderId);
+    requireTransition(orderId, order.status(), OrderStatus.CANCELLED);
+    OrderCancelled event = new OrderCancelled(orderId, order.customerId(), order.amount());
+    orders.put(orderId, order.withStatus(OrderStatus.CANCELLED));
+    notifyObservers(event);
+  }
+
+  private void createOrder(String orderId, String customerId, int quantity, int amount, OrderStatus status) {
+    if (orders.containsKey(orderId)) {
+      throw new IllegalArgumentException("Order already exists: " + orderId);
+    }
+    orders.put(orderId, new Order(customerId, quantity, amount, status));
+  }
+
+  private Order requireOrder(String orderId) {
+    Order order = orders.get(orderId);
+    if (order == null) {
       throw new IllegalArgumentException("Order not found: " + orderId);
     }
-    notifyObservers(new OrderCancelled(orderId, placed.customerId(), placed.amount()));
+    return order;
+  }
+
+  private static void requireTransition(String orderId, OrderStatus current, OrderStatus target) {
+    boolean allowed = switch (current) {
+      case DRAFT -> target == OrderStatus.PLACED;
+      case PLACED -> target == OrderStatus.CANCELLED;
+      case CANCELLED -> false;
+    };
+    if (!allowed) {
+      throw new IllegalArgumentException(
+          "Invalid transition for ordr %s: %s -> %s".formatted(orderId, current, target));
+    }
   }
 
   private void notifyObservers(OrderEvent event) {
-    for (OrderObserver observer : List.copyOf(observers)) {
+    for (OrderObserver observer : List.copyOf(obserbers)) {
       observer.onEvent(event);
     }
   }
