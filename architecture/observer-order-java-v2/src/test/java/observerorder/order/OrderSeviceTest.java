@@ -25,6 +25,7 @@ class OrderSeviceTest {
     orderService.register(recived::add);
   }
 
+  // 同じ引数が多々あるのでデフォルト引数として定義か
   @Test
   void saveDraftPublishesOrderDraftsSavedAndStatusIsDraft() {
     orderService.saveDraft("ORD-1", "alice", 2, 5000);
