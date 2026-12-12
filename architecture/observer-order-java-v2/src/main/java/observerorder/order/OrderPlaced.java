@@ -1,5 +1,7 @@
 package observerorder.order;
 
+// 注文確定時のイベント
+// 呼ばれる回数が多く引数指定が大変なイメージ
 public record OrderPlaced(String orderId, String customerId, int quantity, int amount) implements OrderEvent {
 
   public OrderPlaced {
