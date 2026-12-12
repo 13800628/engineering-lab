@@ -7,7 +7,10 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
 
+// 基本的な処理を管理する。
+// 結果をイベントとしてObserverに伝える
 public class OrderService {
+  // 注文内部のことをprivateにして公開しない
   private record Order(String customerId, int quantity, int amount, OrderStatus status) {
     Order withStatus(OrderStatus newStatus) {
       return new Order(customerId, quantity, amount, newStatus);
@@ -33,6 +36,8 @@ public class OrderService {
     return Optional.ofNullable(orders.get(orderId)).map(Order::status);
   }
 
+  // 下書きの保存をする
+  // Crateした後にDraftSavedでイベントを発行する
   public void saveDraft(String orderId, String customerId, int quantity, int amount) {
     OrderDraftSaved event = new OrderDraftSaved(orderId, customerId, quantity, amount);
     // 呼び出しの際の引数が多い
@@ -40,11 +45,14 @@ public class OrderService {
     notifyObservers(event);
   }
 
+  // 注文の確定(PLACED)
   public void placeOrder(String orderId, String customerId, int quantity, int amount) {
     OrderPlaced event = new OrderPlaced(orderId, customerId, quantity, amount);
     createOrder(orderId, customerId, quantity, amount, OrderStatus.DRAFT);
   }
 
+  // 下書きを確定状態に遷移させる
+  // OrderPlacedを発行する
   public void confirmDraft(String orderId) {
     Order draft = requireOrder(orderId);
     requireTransition(orderId, draft.status(), OrderStatus.PLACED);
@@ -54,6 +62,8 @@ public class OrderService {
     notifyObservers(event);
   }
 
+  // 確定した注文をキャンセルに遷移させるもの
+  // ロジックが複雑になりそうだったため今回は下書き→キャンセルは実装しない
   public void cancelOrder(String orderId) {
     Order order = requireOrder(orderId);
     requireTransition(orderId, order.status(), OrderStatus.CANCELLED);
@@ -77,6 +87,7 @@ public class OrderService {
     return order;
   }
 
+  // 許可するまでの管理をここが一括で担う
   private static void requireTransition(String orderId, OrderStatus current, OrderStatus target) {
     boolean allowed = switch (current) {
       case DRAFT -> target == OrderStatus.PLACED;
@@ -89,6 +100,7 @@ public class OrderService {
     }
   }
 
+  // copyOfでスナップショットを撮りループさせる
   private void notifyObservers(OrderEvent event) {
     for (OrderObserver observer : List.copyOf(obserbers)) {
       observer.onEvent(event);
