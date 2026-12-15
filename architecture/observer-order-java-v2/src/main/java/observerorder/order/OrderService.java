@@ -49,6 +49,7 @@ public class OrderService {
   public void placeOrder(String orderId, String customerId, int quantity, int amount) {
     OrderPlaced event = new OrderPlaced(orderId, customerId, quantity, amount);
     createOrder(orderId, customerId, quantity, amount, OrderStatus.PLACED);
+    notifyObservers(event);
   }
 
   // 下書きを確定状態に遷移させる

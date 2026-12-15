@@ -82,7 +82,7 @@ class OrderSeviceTest {
 
   @Test
   void cancellingDrafrFailsAndKeepsDraft() {
-    orderService.placeOrder("ORD-1", "alice", 1, 1000);
+    orderService.saveDraft("ORD-1", "alice", 1, 1000);
 
     assertThrows(IllegalStateException.class, () -> orderService.cancelOrder("ORD-1"));
     assertEquals(Optional.of(OrderStatus.DRAFT), orderService.statusOf("ORD-1"));
