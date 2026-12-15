@@ -115,7 +115,7 @@ class OrderSeviceTest {
   @Test
   void invalidValuesAreRejectedBeforeAnyStatusChange() {
     assertThrows(IllegalArgumentException.class, () -> orderService.saveDraft("", "alice", 1, 1000));
-    assertThrows(IllegalArgumentException.class, () -> orderService.saveDraft("ORD-1", "alice", 1, 1000));
+    assertThrows(IllegalArgumentException.class, () -> orderService.saveDraft("ORD-1", "alice", 0, 1000));
 
     assertEquals(Optional.empty(), orderService.statusOf("ORD-1"));
     assertEquals(List.of(), recived);

@@ -23,7 +23,7 @@ public class OrderService {
 
   public void register(OrderObserver observer) {
     Objects.requireNonNull(observer, "observer must not be null");
-    if (obserbers.contains(observer)) {
+    if (!obserbers.contains(observer)) {
       obserbers.add(observer);
     }
   }
@@ -48,7 +48,7 @@ public class OrderService {
   // 注文の確定(PLACED)
   public void placeOrder(String orderId, String customerId, int quantity, int amount) {
     OrderPlaced event = new OrderPlaced(orderId, customerId, quantity, amount);
-    createOrder(orderId, customerId, quantity, amount, OrderStatus.DRAFT);
+    createOrder(orderId, customerId, quantity, amount, OrderStatus.PLACED);
   }
 
   // 下書きを確定状態に遷移させる
@@ -95,8 +95,8 @@ public class OrderService {
       case CANCELLED -> false;
     };
     if (!allowed) {
-      throw new IllegalArgumentException(
-          "Invalid transition for ordr %s: %s -> %s".formatted(orderId, current, target));
+      throw new IllegalStateException(
+          "Invalid transition for order %s: %s -> %s".formatted(orderId, current, target));
     }
   }
 
