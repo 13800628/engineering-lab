@@ -7,7 +7,6 @@ import java.util.concurrent.ConcurrentLinkedDeque;
 import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
-import java.util.concurrent.Flow.Subscription;
 import java.util.concurrent.RejectedExecutionException;
 import java.util.concurrent.ThreadFactory;
 import java.util.concurrent.TimeUnit;
@@ -22,7 +21,7 @@ import observerorder.order.OrderObserver;
  */
 public class EventBus implements OrderObserver, AutoCloseable {
 
-  private static final Long CLOSE_TIMEOUT_SECONDS = 30;
+  private static final long CLOSE_TIMEOUT_SECONDS = 30;
 
   private record Subscriotion<T extends OrderEvent>(Class<T> type, EventHandler<T> handler) {
     void deliver(OrderEvent event) {
@@ -33,7 +32,8 @@ public class EventBus implements OrderObserver, AutoCloseable {
   }
 
   private final DeliveryMode mode;
-  private final List<Subscriotion<T>> subscriotions = new CopyOnWriteArrayList<>();
+  private final List<ExecutorService> executors;
+  private final List<Subscriotion<?>> subscriptions = new CopyOnWriteArrayList<>();
   private final Queue<HandlerFailure> failures = new ConcurrentLinkedDeque<>();
 
   public EventBus(DeliveryMode mode, int workerCount) {
@@ -41,7 +41,7 @@ public class EventBus implements OrderObserver, AutoCloseable {
     if (workerCount <= 0) {
       throw new IllegalArgumentException("workerCount must be positive: " + workerCount);
     }
-    this.executors = createExexutors(mode, workerCount);
+    this.executors = createExecutors(mode, workerCount);
   }
 
   private static List<ExecutorService> createExecutors(DeliveryMode mode, int workerCount) {
@@ -60,15 +60,15 @@ public class EventBus implements OrderObserver, AutoCloseable {
     ThreadFactory factory = runnable -> {
       Thread thread = new Thread(runnable, namePrefix + "-" + counter.incrementAndGet());
       thread.setDaemon(false);
-      return  thread;
+      return thread;
     };
-    return Executors.newFixedThreadPool(, factory);
+    return Executors.newFixedThreadPool(threads, factory);
   }
 
   public <T extends OrderEvent> void subscribe(Class<T> type, EventHandler<T> handler) {
     Objects.requireNonNull(type, "type must not be null");
     Objects.requireNonNull(handler, "handler must not be null");
-    subscriotions.add(new Subscriotion<>(type, handler));
+    subscriptions.add(new Subscriotion<>(type, handler));
   }
 
   @Override
@@ -91,9 +91,7 @@ public class EventBus implements OrderObserver, AutoCloseable {
   }
 
   private void deliverToSubscribers(OrderEvent event) {
-    // CopyOnWriteArrayList の走査は、開始時点のコピーを見る。
-    // 配送中に subscribe されても安全で、ConcurrentModificationException にもならない。
-    for (Subscription<?> subscription : subscriptions) {
+    for (Subscriotion<?> subscription : subscriptions) {
       try {
         subscription.deliver(event);
       } catch (RuntimeException e) {
