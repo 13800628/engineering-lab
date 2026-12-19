@@ -27,7 +27,7 @@ public class OrderService {
   public void placeOrder(String orderId, String customerId, int amount) {
     OrderPlaced event = new OrderPlaced(orderId, customerId, amount);
 
-    Order previous = orders.putIfAbsent(customerId, new Order(customerId, amount, false));
+    Order previous = orders.putIfAbsent(orderId, new Order(customerId, amount, false));
     if (previous != null) {
       throw new IllegalArgumentException("Order already exists: " + orderId);
     }

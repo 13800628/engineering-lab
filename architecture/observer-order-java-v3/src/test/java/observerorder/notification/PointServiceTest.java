@@ -45,7 +45,9 @@ class PointServiceTest {
     }
 
     assertEquals(1, pointService.incoinsistencies().size());
-    assertTrue(pointService.incoinsistencies().get(0).contentEquals("ORD-X"));
+    assertEquals(
+        "OrderCancelled processed before OrderPlaced: ORD-X",
+        pointService.incoinsistencies().get(0));
     assertEquals(0, pointService.pointOf("alice"));
   }
 

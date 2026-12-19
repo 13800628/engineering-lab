@@ -33,7 +33,7 @@ public class PointService {
 
   private void onOrderCancelled(OrderCancelled event) {
     if (!placedOrderIds.contains(event.orderId())) {
-      inconsistencies.add("OrderCancelled processed before OrderPlaced: " + event);
+      inconsistencies.add("OrderCancelled processed before OrderPlaced: " + event.orderId());
       return;
     }
     addPoints(event.customerId(), -(event.amount() / YEN_PER_POINT));
