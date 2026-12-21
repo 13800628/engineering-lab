@@ -37,7 +37,7 @@ class OrderingTest {
       bus.subscribe(OrderEvent.class, event -> LockSupport.parkNanos(50_000));
       recorder.subscribeTo(bus);
       pointService.subscribeTo(bus);
-      orderService.register(bus);
+      orderService.observerRegister(bus);
 
       for (int i = 0; i < ORDER_COUNT; i++) {
         String orderId = "ORD-" + i;

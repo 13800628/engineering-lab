@@ -52,7 +52,7 @@ public class Main {
       bus.subscribe(OrderEvent.class, event -> LockSupport.parkNanos(SIMULATED_WORK_NANOS));
       recorder.subscribeTo(bus);
       pointService.subscribeTo(bus);
-      orderService.register(bus);
+      orderService.observerRegister(bus);
 
       for (int i = 0; i < orderCount; i++) {
         String orderId = "order-" + i;

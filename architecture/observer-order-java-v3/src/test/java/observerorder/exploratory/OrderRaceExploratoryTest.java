@@ -52,7 +52,7 @@ class OrderRaceExploratoryTest {
     try (EventBus bus = new EventBus(mode, 4)) {
       recorder.subscribeTo(bus);
       pointService.subscribeTo(bus);
-      orderService.register(bus);
+      orderService.observerRegister(bus);
 
       Thread placer = new Thread(() -> {
         for (int i = 0; i < orderCount; i++) {

@@ -24,7 +24,7 @@ class PointServiceTest {
     PointService pointService = new PointService();
     try (EventBus bus = new EventBus(DeliveryMode.SINGLE_QUEUE, 1)) {
       pointService.subscribeTo(bus);
-      orderService.register(bus);
+      orderService.observerRegister(bus);
 
       orderService.placeOrder("ORD-1", "alice", 5000);
       orderService.placeOrder("ORD-2", "alice", 3000);
@@ -57,7 +57,7 @@ class PointServiceTest {
     PointService pointService = new PointService();
     try (EventBus bus = new EventBus(DeliveryMode.PARTITIONED, 4)) {
       pointService.subscribeTo(bus);
-      orderService.register(bus);
+      orderService.observerRegister(bus);
 
       for (int i = 0; i < orderCount; i++) {
         orderService.placeOrder("ORD-" + i, "alice", 100);

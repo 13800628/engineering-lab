@@ -30,7 +30,7 @@ class OrderServiceTest {
   void setUp() {
     orderService = new OrderService();
     received = new ArrayList<>();
-    orderService.register(received::add);
+    orderService.observerRegister(received::add);
   }
 
   @Test
@@ -82,8 +82,8 @@ class OrderServiceTest {
   void sameObserverRegisteredTwiceIsNotifiedOnce() {
     AtomicInteger calls = new AtomicInteger();
     OrderObserver observer = event -> calls.incrementAndGet();
-    orderService.register(observer);
-    orderService.register(observer);
+    orderService.observerRegister(observer);
+    orderService.observerRegister(observer);
 
     orderService.placeOrder("ORD-1", "alice", 1000);
 
@@ -94,7 +94,7 @@ class OrderServiceTest {
   void onlyOneOfConcurrentPlacesOfTheSameOrderSucceeds() throws Exception {
     AtomicInteger published = new AtomicInteger();
     OrderService service = new OrderService();
-    service.register(event -> published.incrementAndGet());
+    service.observerRegister(event -> published.incrementAndGet());
 
     for (int round = 0; round < ROUNDS; round++) {
       String orderId = "ORD-" + round;
@@ -109,7 +109,7 @@ class OrderServiceTest {
   void onlyOneOfConcurrentCancelsOfTheSameOrderSucceeds() throws Exception {
     AtomicInteger cancelledEvents = new AtomicInteger();
     OrderService service = new OrderService();
-    service.register(event -> {
+    service.observerRegister(event -> {
       if (event instanceof OrderCancelled) {
         cancelledEvents.incrementAndGet();
       }
@@ -128,7 +128,7 @@ class OrderServiceTest {
   void concurrentPlacesOfDifferentOrdersAllSucceed() throws Exception {
     AtomicInteger published = new AtomicInteger();
     OrderService service = new OrderService();
-    service.register(event -> published.incrementAndGet());
+    service.observerRegister(event -> published.incrementAndGet());
 
     int ordersPerThread = 1000;
     int successes = runConcurrently(THREADS, index -> {

@@ -22,7 +22,7 @@ public class OrderService {
 
   // observerの登録
   // 二重重複は無視
-  public void register(OrderObserver observer) {
+  public void observerRegister(OrderObserver observer) {
     Objects.requireNonNull(observer, "observer must not be null");
     observers.addIfAbsent(observer);
   }

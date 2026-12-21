@@ -158,7 +158,7 @@ class UnexpectedDataExploratoryTest {
     try (EventBus bus = new EventBus(DeliveryMode.PARTITIONED, 4)) {
       recorder.subscribeTo(bus);
       pointService.subscribeTo(bus);
-      orderService.register(bus);
+      orderService.observerRegister(bus);
 
       for (String orderId : orderIds) {
         orderService.placeOrder(orderId, "alice", 1000);
