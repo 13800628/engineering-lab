@@ -18,6 +18,7 @@ public class OrderRecorder {
     bus.subscribe(OrderEvent.class, history::add);
   }
 
+  // 受信したイベントの履歴
   public List<OrderEvent> history() {
     return List.copyOf(history);
   }
