@@ -166,7 +166,7 @@ class UnexpectedDataExploratoryTest {
       }
     }
 
-    assertEquals(2 * orderIds.size(), recorder.history().size());
+    assertEquals(2 * orderIds.size(), recorder.eventHistory().size());
     assertEquals(0, pointService.incoinsistencies().size());
     assertEquals(0, pointService.pointOf("alice"));
   }

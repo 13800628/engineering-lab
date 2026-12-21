@@ -89,7 +89,7 @@ class OrderRaceExploratoryTest {
     observe("[%s] cancel overtook place %d times out of %d orders; points left=%d",
         mode, inconsistencies, orderCount, pointService.totalPoints());
 
-    assertEquals(2 * orderCount, recorder.history().size());
+    assertEquals(2 * orderCount, recorder.eventHistory().size());
     assertEquals(inconsistencies * pointsPerOrder, pointService.totalPoints());
   }
 }

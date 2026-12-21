@@ -19,7 +19,7 @@ public class OrderRecorder {
   }
 
   // 受信したイベントの履歴
-  public List<OrderEvent> history() {
+  public List<OrderEvent> eventHistory() {
     return List.copyOf(history);
   }
 }

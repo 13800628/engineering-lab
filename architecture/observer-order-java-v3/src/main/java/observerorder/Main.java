@@ -63,7 +63,8 @@ public class Main {
     }
 
     long elapsedMills = (System.nanoTime() - start) / 1_000_000;
-    return new Result(pointService.incoinsistencies().size(), pointService.totalPoints(), recorder.history().size(),
+    return new Result(pointService.incoinsistencies().size(), pointService.totalPoints(),
+        recorder.eventHistory().size(),
         elapsedMills);
   }
 }
