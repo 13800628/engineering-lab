@@ -18,6 +18,7 @@ import observerorder.order.OrderObserver;
 
 /**
  * EventBus
+ * 型ごとに購読でき、イベントを別スレッドで非同期に配送するイベントバス
  */
 public class EventBus implements OrderObserver, AutoCloseable {
 
