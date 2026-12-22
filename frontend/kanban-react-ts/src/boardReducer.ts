@@ -1,14 +1,21 @@
 import type { BoardState , CardId, ColumnId } from "./types";
 
+// 判別可能ユニオン型：typeの値で他にどのプロパティがあるかが絞り込まれる。
+/**
+ * タグ付きユニオン型とは、複数のオブジェクトを|(ユニオン)で束つつ、全メンバー共通のタグ(判別用のプロパティ)を持たせることで条件分岐などだけで型を絞り込ませるパターン
+ */
 export type BoardAction =
 | { type: 'ADD_CARD'; cardId: CardId, title: string }
 | { type: 'DELETE_CARD'; cardId: CardId }
 | { type: 'EDIT_CARD'; cardId: CardId, title: string }
 | { type: 'MOVE_CARD'; cardId: CardId, columnId: ColumnId; index: number }
 
+// 不正な操作では例外ではなく元のstateを返す(元の位置に戻る)
+// stateは直接変更ではなく変える部分だけ新規作成
 export function boardReducer(state: BoardState, action: BoardAction): BoardState {
   switch (action.type) {
     case 'ADD_CARD': {
+      // IDは外で作ってもらってここではただもらうだけ
       const { cardId } = action;
       const title = action.title.trim();
       if (!title || Object.hasOwn(state.cards, cardId)) return state;
@@ -39,6 +46,7 @@ export function boardReducer(state: BoardState, action: BoardAction): BoardState
       };
     }
     case "MOVE_CARD": {
+      // 移動は全てこのアクションを通す。キー操作を追加する場合でもここがメインに
       const { cardId, columnId, index } = action;
       const sourceId: ColumnId = state.columns.todo.includes(cardId) ? 'todo' : 'done';
       const from = state.columns[sourceId].indexOf(cardId);
