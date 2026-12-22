@@ -5,5 +5,5 @@ export type Card = { id: CardId; title: string };
 
 export type BoardState = {
   cards: Record<CardId, Card>;
-  columns: Record<ColumnId, CardId>;
+  columns: Record<ColumnId, CardId[]>;
 };
