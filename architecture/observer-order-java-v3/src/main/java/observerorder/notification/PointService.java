@@ -51,7 +51,7 @@ public class PointService {
     return pointByCustomer.values().stream().mapToInt(Integer::intValue).sum();
   }
 
-  public List<String> incoinsistencies() {
+  public List<String> inconsistencies() {
     return List.copyOf(inconsistencies);
   }
 }
