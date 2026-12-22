@@ -10,5 +10,6 @@
     "noEmit": true,
     "skipLibCheck": true
   },
+  "files": ["src/main.tsx"],
   "include": ["src"]
 }
