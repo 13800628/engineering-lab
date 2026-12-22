@@ -94,8 +94,8 @@ class UnexpectedDataExploratoryTest {
     });
 
     observe("inconsistencies=%s, points=%d",
-        pointService.incoinsistencies(), pointService.pointOf("alice"));
-    assertEquals(1, pointService.incoinsistencies().size());
+        pointService.inconsistencies(), pointService.pointOf("alice"));
+    assertEquals(1, pointService.inconsistencies().size());
     assertEquals(10, pointService.pointOf("alice"));
   }
 
@@ -167,7 +167,7 @@ class UnexpectedDataExploratoryTest {
     }
 
     assertEquals(2 * orderIds.size(), recorder.eventHistory().size());
-    assertEquals(0, pointService.incoinsistencies().size());
+    assertEquals(0, pointService.inconsistencies().size());
     assertEquals(0, pointService.pointOf("alice"));
   }
 }

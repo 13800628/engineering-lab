@@ -47,7 +47,7 @@ class OrderingTest {
       }
     }
     return new Result(
-        pointService.incoinsistencies().size(),
+        pointService.inconsistencies().size(),
         recorder.eventHistory().size(),
         pointService.totalPoints());
   }

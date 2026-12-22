@@ -85,7 +85,7 @@ class OrderRaceExploratoryTest {
       assertFalse(placer.isAlive() || canceller.isAlive(), "a worker thread did not finish");
     }
 
-    int inconsistencies = pointService.incoinsistencies().size();
+    int inconsistencies = pointService.inconsistencies().size();
     observe("[%s] cancel overtook place %d times out of %d orders; points left=%d",
         mode, inconsistencies, orderCount, pointService.totalPoints());
 

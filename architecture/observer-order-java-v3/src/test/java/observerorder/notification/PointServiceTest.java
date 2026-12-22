@@ -32,7 +32,7 @@ class PointServiceTest {
     }
 
     assertEquals(30, pointService.pointOf("alice"));
-    assertEquals(0, pointService.incoinsistencies().size());
+    assertEquals(0, pointService.inconsistencies().size());
   }
 
   @Test
@@ -43,10 +43,10 @@ class PointServiceTest {
       bus.onEvent(new OrderCancelled("ORD-X", "alice", 1000));
     }
 
-    assertEquals(1, pointService.incoinsistencies().size());
+    assertEquals(1, pointService.inconsistencies().size());
     assertEquals(
         "OrderCancelled processed before OrderPlaced: ORD-X",
-        pointService.incoinsistencies().get(0));
+        pointService.inconsistencies().get(0));
     assertEquals(0, pointService.pointOf("alice"));
   }
 
