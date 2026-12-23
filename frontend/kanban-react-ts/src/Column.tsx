@@ -13,6 +13,7 @@ type Props = {
   children: ReactNode;
 };
 
+// 挿入位置の場所をインデックスで
 function getInsertIndex(e: DragEvent<HTMLElement>): number {
   const cards = [...e.currentTarget.querySelectorAll("[data-card]")];
   return cards.filter(
@@ -25,6 +26,7 @@ export function Column(props: Props) {
     <section
       className={props.isOrver ? "column over" : "column"}
       onDragOver={(e) => {
+        // カード以外のドラッグは受け付けない
         if (!props.isDragging) return;
         e.preventDefault();
         props.onOrver(getInsertIndex(e));
