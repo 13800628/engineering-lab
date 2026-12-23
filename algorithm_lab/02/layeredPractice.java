@@ -4,7 +4,7 @@ public class layeredPractice {
 
   void main() {
     System.out.println(accountControl.getAccount());
-    System.out.println(accountService.getProfile());
+    System.out.println(accountControl.putAccount());
   }
 }
 
@@ -23,16 +23,37 @@ public class layeredPractice {
  */
 
 class AccountService {
+  toService toservice = new toService();
+
   AccountDomain getProfile() {
+    return toservice.trance();
+  }
+
+  // 更新処理を行う処理を追記した
+  // 引数を指定してそれを更新するように（一般的な更新処理にあり得るかと思われる形に）
+  AccountDomain changeProfile(String name, int age) {
+    AccountDomain changeAccount = new AccountDomain(name, age);
+    return changeAccount;
+  }
+}
+
+class toService {
+
+  AccountDomain trance() {
     return KenProfile.SAMPLE_USER.toDomain();
   }
 }
 
+// ここからは外部からの入力などでの処理にするので別ブランチで入力出力からデータ変換して出力までを行えるように
 class AccountControl {
   AccountService accountService = new AccountService();
 
   AccountDomain getAccount() {
     return accountService.getProfile();
+  }
+
+  AccountDomain putAccount() {
+    return accountService.changeProfile("anne", 23);
   }
 }
 
