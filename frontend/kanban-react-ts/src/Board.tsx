@@ -15,7 +15,7 @@ const initialState: BoardState = {
 
 const ColumnIds: ColumnId[] = ["todo", "done"];
 
-export function Bord() {
+export function Board() {
   const [state, dispatch] = useReducer(boardReducer, initialState);
   const [title, setTitle] = useState("");
   const [draggingId, setDraggingId] = useState<CardId | null>(null);
