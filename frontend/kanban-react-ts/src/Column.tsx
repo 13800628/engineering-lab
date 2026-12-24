@@ -2,7 +2,7 @@ import type { DragEvent, ReactNode } from "react";
 import { getDropPosition } from "./dropPosition";
 import { ColumnId } from "./types";
 
-type Props = {
+type kanbanProps = {
   columnId: ColumnId;
   isDragging: boolean;
   isOver: boolean;
@@ -21,7 +21,7 @@ function getInsertIndex(e: DragEvent<HTMLElement>): number {
   ).length;
 }
 
-export function Column(props: Props) {
+export function Column(props: kanbanProps) {
   return (
     <section
       className={props.isOver ? "column over" : "column"}
