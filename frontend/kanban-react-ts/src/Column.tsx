@@ -5,9 +5,9 @@ import { ColumnId } from "./types";
 type Props = {
   columnId: ColumnId;
   isDragging: boolean;
-  isOrver: boolean;
+  isOver: boolean;
   isDropAtEnd: boolean;
-  onOrver: (index: number) => void;
+  onOver: (index: number) => void;
   onLeave: () => void;
   onDrop: (index: number) => void;
   children: ReactNode;
@@ -24,12 +24,12 @@ function getInsertIndex(e: DragEvent<HTMLElement>): number {
 export function Column(props: Props) {
   return (
     <section
-      className={props.isOrver ? "column over" : "column"}
+      className={props.isOver ? "column over" : "column"}
       onDragOver={(e) => {
         // カード以外のドラッグは受け付けない
         if (!props.isDragging) return;
         e.preventDefault();
-        props.onOrver(getInsertIndex(e));
+        props.onOver(getInsertIndex(e));
       }}
       onDragLeave={(e) => {
         if (e.currentTarget.contains(e.relatedTarget as Node | null)) return;
