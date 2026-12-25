@@ -1,10 +1,13 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { Card as CardData } from "./types";
 
 type Props = {
   card: CardData;
   isDragging: boolean;
   isDropBefore: boolean;
+  shouldFocus: boolean;
+  onFocused: () => void;
+  onMoveNext: () => void;
   onDragStart: () => void;
   onDragEnd: () => void;
   onEdit: (title: string) => void;
@@ -12,10 +15,17 @@ type Props = {
 };
 
 export function Card(props: Props) {
-  const { card } = props;
+  const { card, shouldFocus, onFocused } = props;
   // 編集中の下書きはこのカードだけの関心事なので、ボードの状態に入れない。
   // null は「編集していない」を表す。
   const [draft, setDraft] = useState<string | null>(null);
+  const ref = useRef<HTMLLIElement>(null);
+
+  useEffect(() => {
+    if (!shouldFocus) return;
+    ref.current?.focus();
+    onFocused();
+  }, [shouldFocus, onFocused]);
 
   const className = [
     "card",
@@ -27,8 +37,16 @@ export function Card(props: Props) {
 
   return (
     <li
+      ref={ref}
       className={className}
       data-card
+      tabIndex={0}
+      aria-keyshortcuts="Enter"
+      onKeyDown={(e) => {
+        if (e.key !== "Enter" || e.target !== e.currentTarget) return;
+        if (e.repeat) return;
+        props.onMoveNext();
+      }}
       // 編集中にドラッグが始まると文字選択ができないので無効にする
       draggable={draft === null}
       onDragStart={(e) => {
