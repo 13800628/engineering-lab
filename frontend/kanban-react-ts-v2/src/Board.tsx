@@ -1,7 +1,8 @@
-import { useReducer, useState } from "react";
+import { useCallback, useReducer, useState } from "react";
 import { boardReducer } from "./boardReducer";
 import { Card } from "./Card";
 import { Column } from "./Column";
+import { columnOrder, nextColumn } from "./nextColumn";
 import type { BoardState, CardId, ColumnId } from "./types";
 
 const initialState: BoardState = {
@@ -24,10 +25,27 @@ export function Board() {
     columnId: ColumnId;
     index: number;
   } | null>(null);
+  const [focusId, setFocusId] = useState<CardId | null>(null);
+  const [message, setMessage] = useState("");
+
+  const clearFocusId = useCallback(() => setFocusId(null), []);
 
   const endDrag = () => {
     setDraggingId(null);
     setOver(null);
+  };
+
+  const moveToNext = (cardId: CardId, current: ColumnId) => {
+    const columnId = nextColumn(current, columnOrder);
+    if (columnId === null) return;
+    dispatch({
+      type: "MOVE_CARD",
+      cardId,
+      columnId,
+      index: state.columns[columnId].length,
+    });
+    setFocusId(cardId);
+    setMessage(`「${state.cards[cardId].title}」を ${columnId} に移動しました`);
   };
 
   return (
@@ -48,7 +66,7 @@ export function Board() {
       </form>
 
       <div className="board">
-        {ColumnIds.map((columnId) => {
+        {columnOrder.map((columnId) => {
           const ids = state.columns[columnId];
           const overIndex = over?.columnId === columnId ? over.index : null;
           return (
@@ -81,6 +99,9 @@ export function Board() {
                   card={state.cards[id]}
                   isDragging={draggingId === id}
                   isDropBefore={overIndex === i}
+                  shouldFocus={focusId === id}
+                  onFocused={clearFocusId}
+                  onMoveNext={() => moveToNext(id, columnId)}
                   onDragStart={() => setDraggingId(id)}
                   onDragEnd={endDrag} // 列の外で離した場合もここで元に戻る
                   onEdit={(next) =>
