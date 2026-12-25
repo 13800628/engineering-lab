@@ -18,6 +18,7 @@ const ColumnIds: ColumnId[] = ["todo", "done"];
 export function Board() {
   const [state, dispatch] = useReducer(boardReducer, initialState);
   const [title, setTitle] = useState("");
+  // ドラッグ中の情報は一時的なものなのでボード自体の状態とは分ける
   const [draggingId, setDraggingId] = useState<CardId | null>(null);
   const [over, setOver] = useState<{
     columnId: ColumnId;
