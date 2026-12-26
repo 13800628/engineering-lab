@@ -14,8 +14,6 @@ const initialState: BoardState = {
   columns: { todo: ["card-1", "card-2"], done: ["card-3"] },
 };
 
-const ColumnIds: ColumnId[] = ["todo", "done"];
-
 export function Board() {
   const [state, dispatch] = useReducer(boardReducer, initialState);
   const [title, setTitle] = useState("");
@@ -28,6 +26,7 @@ export function Board() {
   const [focusId, setFocusId] = useState<CardId | null>(null);
   const [message, setMessage] = useState("");
 
+  // CardのuseEffectの依存に入るので、参照の固定
   const clearFocusId = useCallback(() => setFocusId(null), []);
 
   const endDrag = () => {
