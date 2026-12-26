@@ -21,6 +21,10 @@ export function Card(props: Props) {
   const [draft, setDraft] = useState<string | null>(null);
   const ref = useRef<HTMLLIElement>(null);
 
+  /**
+   * 列が移ると<ul>が変わってしまうため、liを捨てて新しく作成
+   * keyは同じ親の中でしか要素を引き継げない、よってフォーカスが失われてしまうのでliの追加（移動）すると(useEffect)にfocusし直す。
+   */
   useEffect(() => {
     if (!shouldFocus) return;
     ref.current?.focus();
@@ -44,6 +48,7 @@ export function Card(props: Props) {
       aria-keyshortcuts="Enter"
       onKeyDown={(e) => {
         if (e.key !== "Enter" || e.target !== e.currentTarget) return;
+        // 押しっぱなしの連続移動を防ぐ
         if (e.repeat) return;
         props.onMoveNext();
       }}
