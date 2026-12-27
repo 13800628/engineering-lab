@@ -12,7 +12,7 @@ public class Application {
 
 public class GlobalHandler {
 
-  boolean Handler(int checkNum) {
+  boolean handler(int checkNum) {
     if (checkNum <= 0) {
       return false;
     }
@@ -25,8 +25,14 @@ class Mock {
 
   int checkNum = -2;
 
+  int add() {
+    checkNum += 9;
+    return checkNum;
+  }
+
   boolean search() {
-    boolean result = globalHandler.Handler(checkNum);
+    int addedValue = add();
+    boolean result = globalHandler.handler(addedValue);
     return result;
   }
 }
