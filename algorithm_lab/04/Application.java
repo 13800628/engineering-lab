@@ -12,11 +12,8 @@ public class Application {
 
 public class GlobalHandler {
 
-  boolean handler(int checkNum) {
-    if (checkNum <= 0) {
-      return false;
-    }
-    return true;
+  boolean handler() {
+    return false;
   }
 }
 
@@ -25,14 +22,17 @@ class Mock {
 
   int checkNum = -2;
 
+  boolean handler() {
+    return checkNum > 0;
+  }
+
   int add() {
     checkNum += 9;
     return checkNum;
   }
 
   boolean search() {
-    int addedValue = add();
-    boolean result = globalHandler.handler(addedValue);
-    return result;
+    add();
+    return handler();
   }
 }
