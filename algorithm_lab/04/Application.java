@@ -12,27 +12,26 @@ public class Application {
 
 public class GlobalHandler {
 
-  boolean handler() {
-    return false;
+  boolean handler(int value) {
+    return value > 0;
   }
 }
 
 class Mock {
-  GlobalHandler globalHandler = new GlobalHandler();
+  private final GlobalHandler globalHandler = new GlobalHandler();
+  private int checkNum = -2;
 
-  int checkNum = -2;
-
-  boolean handler() {
-    return checkNum > 0;
+  private boolean mockHandler() {
+    return this.globalHandler.handler(this.checkNum);
   }
 
   int add() {
-    checkNum += 9;
-    return checkNum;
+    this.checkNum += 9;
+    return this.checkNum;
   }
 
   boolean search() {
     add();
-    return handler();
+    return mockHandler();
   }
 }
