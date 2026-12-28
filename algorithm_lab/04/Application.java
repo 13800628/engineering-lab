@@ -21,17 +21,17 @@ class Mock {
   private final GlobalHandler globalHandler = new GlobalHandler();
   private int checkNum = -2;
 
-  private boolean mockHandler() {
-    return this.globalHandler.handler(this.checkNum);
-  }
-
   int add() {
     this.checkNum += 9;
-    return this.checkNum;
+    return checkNum;
+  }
+
+  private boolean checkWithGlobalHandler(int value) {
+    return globalHandler.handler(value);
   }
 
   boolean search() {
-    add();
-    return mockHandler();
+    int upddated = add();
+    return checkWithGlobalHandler(upddated);
   }
 }
