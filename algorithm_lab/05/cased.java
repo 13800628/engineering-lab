@@ -8,26 +8,30 @@ public class Cased {
   }
 }
 
+enum Decision {
+  ALLOW,
+  DENY,
+}
+
 class Decide {
   AllowRequest allowRequest = new AllowRequest();
 
-  boolean changeAnyCase(String permission) {
+  Decision changeAnyCase(String permission) {
     if (permission == null) {
       throw new IllegalArgumentException("役割を入力してください");
     }
     return switch (permission) {
-      case "allow" -> true;
-      case "deny" -> false;
+      case "allow" -> Decision.ALLOW;
+      case "deny" -> Decision.DENY;
       default -> throw new IllegalArgumentException("");
     };
   }
 
-  String totalMessage(boolean decideKey) {
-    if (decideKey) {
-      return "OK, username: " + allowRequest.responseAllowName();
-    } else {
-      return "NO";
-    }
+  String totalMessage(Decision decision) {
+    return switch (decision) {
+      case ALLOW -> "OK, username: " + allowRequest.responseAllowName();
+      case DENY -> "NO";
+    };
   }
 }
 
@@ -43,15 +47,12 @@ class InputMenu {
       System.out.println("2: " + option2);
 
       String input = scanner.next();
-      boolean result;
 
-      if (input.equals("1")) {
-        result = decide.changeAnyCase(option1);
-      } else if (input.equals("2")) {
-        result = decide.changeAnyCase(option2);
-      } else {
-        throw new IllegalArgumentException("番号を入力してください");
-      }
+      Decision result = switch(input) {
+        case "1" -> decide.changeAnyCase(option1);
+        case "2" -> decide.changeAnyCase(option2);
+        default -> throw new IllegalArgumentException("番号を入力してください");
+      };
       return decide.totalMessage(result);
     }
   }
