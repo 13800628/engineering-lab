@@ -1,3 +1,5 @@
+import java.util.Scanner;
+
 public class cased {
   Decide decide = new Decide();
 
@@ -19,7 +21,9 @@ class Decide {
   }
 
   String totalMessage() {
-    boolean key = changeAnyCase("allow");
+    Scanner scanner = new Scanner(System.in);
+    String input = scanner.next();
+    boolean key = changeAnyCase(input);
     if (key) {
       return "OK";
     } else {
