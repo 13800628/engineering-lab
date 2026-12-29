@@ -21,8 +21,8 @@ class Decide {
     }
   }
 
-  String totalMessage(boolean key) {
-    if (key) {
+  String totalMessage(boolean decideKey) {
+    if (decideKey) {
       return "OK";
     } else {
       return "NO";
