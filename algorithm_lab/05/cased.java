@@ -43,12 +43,14 @@ class InputMenu {
       System.out.println("2: " + option2);
 
       String input = scanner.next();
-      boolean result = false;
+      boolean result;
 
       if (input.equals("1")) {
         result = decide.changeAnyCase(option1);
       } else if (input.equals("2")) {
         result = decide.changeAnyCase(option2);
+      } else {
+        throw new IllegalArgumentException("番号を入力してください");
       }
       return decide.totalMessage(result);
     }
