@@ -2,7 +2,6 @@ import java.util.Scanner;
 
 public class Cased {
   InputMenu inputMenu = new InputMenu();
-  Decide decide = new Decide();
 
   void main() {
     System.out.println(inputMenu.addInput());
@@ -57,7 +56,6 @@ class InputMenu {
     }
   }
 }
-// allowの場合にその後の処理を可能にするように
 
 class AllowRequest {
 
