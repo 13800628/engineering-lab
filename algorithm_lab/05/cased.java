@@ -1,6 +1,6 @@
 import java.util.Scanner;
 
-public class cased {
+public class Cased {
   InputMenu inputMenu = new InputMenu();
   Decide decide = new Decide();
 
@@ -10,6 +10,7 @@ public class cased {
 }
 
 class Decide {
+  // defaultでは例外を投げるような形にしたかったがboolなのでできないので型変更か
   boolean changeAnyCase(String permission) {
     switch (permission) {
       case "allow":
@@ -53,3 +54,6 @@ class InputMenu {
     }
   }
 }
+
+// allowの場合にその後の処理を可能にするように
+
