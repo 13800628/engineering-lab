@@ -37,17 +37,17 @@ class InputMenu {
 
   String addInput() {
     try (Scanner scanner = new Scanner(System.in)) {
-      System.out.println("役職選んでください");
+      System.out.println("役職の番号を選んでください");
       System.out.println("1: " + option1);
       System.out.println("2: " + option2);
 
-      String input = scanner.nextLine();
+      String input = scanner.next();
       boolean result = false;
 
       if (input.equals("1")) {
-        result = decide.changeAnyCase(input);
+        result = decide.changeAnyCase(option1);
       } else if (input.equals("2")) {
-        result = decide.changeAnyCase(input);
+        result = decide.changeAnyCase(option2);
       }
       return decide.totalMessage(result);
     }
