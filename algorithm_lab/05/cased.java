@@ -10,7 +10,8 @@ public class Cased {
 }
 
 class Decide {
-  // defaultでは例外を投げるような形にしたかったがboolなのでできないので型変更か
+  AllowRequest allowRequest = new AllowRequest();
+
   boolean changeAnyCase(String permission) {
     if (permission == null) {
       throw new IllegalArgumentException("役割を入力してください");
@@ -18,13 +19,13 @@ class Decide {
     return switch (permission) {
       case "allow" -> true;
       case "deny" -> false;
-      default -> throw new IllegalArgumentException("番号を選択してください");
+      default -> throw new IllegalArgumentException("");
     };
   }
 
   String totalMessage(boolean decideKey) {
     if (decideKey) {
-      return "OK";
+      return "OK, username: " + allowRequest.responseAllowName();
     } else {
       return "NO";
     }
@@ -57,3 +58,10 @@ class InputMenu {
   }
 }
 // allowの場合にその後の処理を可能にするように
+
+class AllowRequest {
+
+  String responseAllowName() {
+    return "Bob";
+  }
+}
