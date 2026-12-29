@@ -12,14 +12,14 @@ public class Cased {
 class Decide {
   // defaultでは例外を投げるような形にしたかったがboolなのでできないので型変更か
   boolean changeAnyCase(String permission) {
-    switch (permission) {
-      case "allow":
-        return true;
-      case "deny":
-        return false;
-      default:
-        return false;
+    if (permission == null) {
+      throw new IllegalArgumentException("役割を入力してください");
     }
+    return switch (permission) {
+      case "allow" -> true;
+      case "deny" -> false;
+      default -> throw new IllegalArgumentException("番号を選択してください");
+    };
   }
 
   String totalMessage(boolean decideKey) {
@@ -54,6 +54,4 @@ class InputMenu {
     }
   }
 }
-
 // allowの場合にその後の処理を可能にするように
-
