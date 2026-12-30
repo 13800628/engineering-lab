@@ -8,7 +8,10 @@ public class Main {
         new Item("note", 400),
         new Item("PC", 40000));
 
-    items.forEach(System.out::println);
+    items.stream()
+        .filter(item -> item.price() >= 400)
+        .map(Item::price)
+        .forEach(System.out::println);
   }
 }
 
