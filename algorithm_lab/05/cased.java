@@ -48,7 +48,7 @@ class InputMenu {
 
       String input = scanner.next();
 
-      Decision result = switch(input) {
+      Decision result = switch (input) {
         case "1" -> decide.changeAnyCase(option1);
         case "2" -> decide.changeAnyCase(option2);
         default -> throw new IllegalArgumentException("番号を入力してください");
@@ -57,7 +57,7 @@ class InputMenu {
     }
   }
 }
-
+// ここからまた対話型での処理可能か
 class AllowRequest {
 
   String responseAllowName() {
