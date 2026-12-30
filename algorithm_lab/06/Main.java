@@ -1,10 +1,12 @@
 import java.util.List;
 
 public class Main {
+  ItemOperation itemOperation = new ItemOperation();
   ItemCreate itemCreate = new ItemCreate();
 
   void main() {
-    itemCreate.create();
+    List<Integer> prices = itemCreate.create();
+    itemOperation.printSummary(prices);
   }
 }
 
@@ -13,15 +15,21 @@ record Item(String name, int price) {
 
 class ItemCreate {
 
-  public void create() {
+  public List<Integer> create() {
     List<Item> items = List.of(
         new Item("pen", 100),
         new Item("note", 400),
         new Item("PC", 40000));
 
-    items.stream()
+    return items.stream()
         .filter(item -> item.price() >= 400)
         .map(Item::price)
-        .forEach(System.out::println);
+        .toList();
+  }
+}
+
+class ItemOperation {
+  void printSummary(List<Integer> prices) {
+    prices.forEach(System.out::println);
   }
 }
