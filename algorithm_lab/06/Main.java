@@ -16,12 +16,12 @@ record Item(String name, int price) {
 class ItemCreate {
 
   public List<Integer> createItems() {
-    List<Item> items = List.of(
+    List<Item> shoppingItems = List.of(
         new Item("pen", 100),
         new Item("note", 400),
         new Item("PC", 40000));
 
-    return items.stream()
+    return shoppingItems.stream()
         .filter(item -> item.price() >= 400)
         .map(Item::price)
         .toList();
