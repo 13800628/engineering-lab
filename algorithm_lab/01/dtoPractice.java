@@ -2,7 +2,7 @@ public class dtoPractice {
   void main() {
     Conversion conversion = new Conversion();
     ProfileResponse profile = conversion.convert();
-    System.out.println(profile.summary());
+    System.out.println("取得プロフィールは: " + profile.summary());
   }
 }
 
