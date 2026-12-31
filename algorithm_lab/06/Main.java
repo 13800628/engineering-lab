@@ -5,7 +5,7 @@ public class Main {
   ItemCreate itemCreate = new ItemCreate();
 
   void main() {
-    List<Integer> prices = itemCreate.create();
+    List<Integer> prices = itemCreate.createItems();
     itemOperation.printSummary(prices);
   }
 }
@@ -15,7 +15,7 @@ record Item(String name, int price) {
 
 class ItemCreate {
 
-  public List<Integer> create() {
+  public List<Integer> createItems() {
     List<Item> items = List.of(
         new Item("pen", 100),
         new Item("note", 400),
